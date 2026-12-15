@@ -12,9 +12,10 @@ const App = (() => {
 
   function hideAppLoader() {
     const loader = document.getElementById('appLoader');
-    if (!loader) return;
+    if (!loader || loader.dataset.hiddenDone) return;
+    loader.dataset.hiddenDone = '1';
     loader.classList.add('opacity-0', 'pointer-events-none');
-    setTimeout(() => loader.classList.add('hidden'), 300);
+    setTimeout(() => loader.classList.add('hidden'), 200);
   }
 
   function init() {
@@ -25,7 +26,14 @@ const App = (() => {
 
     Store.onSyncChange(updateSyncBadge);
 
+    // Safety fallback so cold-start latency never traps the user on the loader
+    const loaderTimeout = setTimeout(() => {
+      renderAll();
+      hideAppLoader();
+    }, 2200);
+
     Store.checkAuth().then((user) => {
+      clearTimeout(loaderTimeout);
       updateAuthUI(user);
       refreshAccountFilters();
       const currSel = document.getElementById('currencySelector');

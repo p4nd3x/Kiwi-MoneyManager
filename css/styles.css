@@ -171,9 +171,8 @@ body {
 }
 
 @keyframes loaderSlide {
-  0% { width: 15%; transform: translateX(-20%); }
-  50% { width: 60%; transform: translateX(45%); }
-  100% { width: 15%; transform: translateX(520%); }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
 }
 
 .loader-float {
@@ -181,5 +180,6 @@ body {
 }
 
 .loader-bar {
-  animation: loaderSlide 1.3s ease-in-out infinite;
+  will-change: transform;
+  animation: loaderSlide 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
