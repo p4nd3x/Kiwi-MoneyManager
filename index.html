@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kiwi: Money Manager — Personal Finance & Expense Tracker</title>
+  <meta name="description" content="Kiwi: Money Manager — Manage income, expenses, budgets, savings goals, and financial health in one clean dashboard." />
+  <link rel="icon" type="image/png" href="assets/kiwi-icon.png" />
+  <link rel="apple-touch-icon" href="assets/kiwi-icon.png" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            limebrand: {
+              50: '#F5FCE8',
+              100: '#E8F9C8',
+              200: '#D2F396',
+              300: '#B5E959',
+              400: '#9AE02E',
+              500: '#84CC16',
+              600: '#65A30D',
+              700: '#4D7C0F',
+            },
+            ink: {
+              900: '#14171A',
+              800: '#1E293B',
+              600: '#475569',
+              500: '#64748B',
+              400: '#94A3B8',
+            },
+            canvas: '#F4F6F8',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-canvas text-ink-900 antialiased selection:bg-limebrand-200 selection:text-ink-900">
+  <div id="appShell" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ================= DESKTOP SIDEBAR ================= -->
+    <aside id="sidebar" class="sidebar hidden lg:flex flex-col justify-between bg-white border-r border-slate-200/80 shrink-0 transition-all duration-200 ease-out">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-[72px] px-5 flex items-center justify-between border-b border-slate-100">
+          <a href="#dashboard" class="flex items-center gap-2.5 group focus:outline-none">
+            <img src="assets/kiwi-icon.png" alt="Kiwi: Money Manager" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white" />
+            <div class="sidebar-label overflow-hidden">
+              <span class="font-extrabold text-lg tracking-tight text-ink-900 block leading-none">Kiwi</span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-limebrand-600">Money Manager</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-3 space-y-1" aria-label="Main Navigation">
+          <button data-view="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span class="sidebar-label">Dashboard</span>
+          </button>
+
+          <button data-view="transactions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-500 hover:text-ink-900 hover:bg-slate-50 transition-colors cursor-pointer">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 7h12m0 0l-4-4m4 4l-4 4" />
+              <path d="M16 17H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span class="sidebar-label flex-1 text-left">Transactions</span>
+            <span id="sidebarTxCount" class="sidebar-label text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-ink-600">0</span>
+          </button>
+
+          <button data-view="budgets" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-500 hover:text-ink-900 hover:bg-slate-50 transition-colors cursor-pointer">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+            <span class="sidebar-label">Budget & Limits</span>
+          </button>
+
+          <button data-view="goals" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-500 hover:text-ink-900 hover:bg-slate-50 transition-colors cursor-pointer">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="6" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+            <span class="sidebar-label">Goals & Bills</span>
+          </button>
+
+          <button data-view="accounts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-500 hover:text-ink-900 hover:bg-slate-50 transition-colors cursor-pointer">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+            <span class="sidebar-label">Accounts & Backup</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Happy Level & Collapse -->
+      <div class="p-3 space-y-3">
+        <div class="sidebar-label rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5">
+          <div class="flex items-center gap-2.5 mb-2">
+            <div id="sidebarHappyCoin" class="w-8 h-8 rounded-full bg-limebrand-400 text-ink-900 flex items-center justify-center font-bold shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                <line x1="9" y1="9" x2="9.01" y2="9" />
+                <line x1="15" y1="9" x2="15.01" y2="9" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-ink-900">Happy Level</p>
+              <p id="sidebarHappyLabel" class="text-[11px] font-semibold text-limebrand-600">Thriving · 88%</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-ink-500 leading-relaxed mb-2.5">Local-first & private. All records stay on your device.</p>
+          <button onclick="App.openTransactionModal('expense')" class="w-full py-2 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold transition-colors cursor-pointer">
+            + Quick Expense
+          </button>
+        </div>
+
+        <button id="collapseSidebarBtn" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-500 hover:text-ink-900 hover:bg-slate-100 transition-colors cursor-pointer" title="Collapse sidebar">
+          <svg class="w-4 h-4 shrink-0 transition-transform" id="collapseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span class="sidebar-label">Collapse sidebar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-6">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <img src="assets/kiwi-icon.png" alt="Kiwi: Money Manager" class="w-8 h-8 rounded-xl object-cover shadow-sm bg-white" />
+          <div class="shrink-0">
+            <span class="font-extrabold text-base tracking-tight text-ink-900 block leading-none">Kiwi</span>
+            <span class="text-[10px] font-semibold text-limebrand-600 whitespace-nowrap block">Money Manager</span>
+          </div>
+        </div>
+
+        <!-- Quick Search (Desktop) -->
+        <div class="hidden md:flex items-center flex-1 max-w-md relative">
+          <svg class="w-4 h-4 text-ink-400 absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            id="globalSearchInput"
+            type="search"
+            placeholder="Quick search transactions, categories, notes..."
+            class="w-full pl-10 pr-4 py-2 bg-white border border-slate-200/80 rounded-full text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-limebrand-400/60 focus:border-limebrand-500 transition-all"
+          />
+        </div>
+
+        <!-- Right Controls: Sync Status, Date Filter, Currency, Notifications, Add CTA -->
+        <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
+          <!-- Cloud / Local Sync Status Pill -->
+          <button id="syncStatusPill" onclick="App.switchView('accounts')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-[11px] font-semibold text-ink-600 hover:border-slate-300 transition-colors cursor-pointer" title="Storage & Cloud Sync Status">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-limebrand-500"></span>
+            <span id="syncStatusText">Guest · Local</span>
+          </button>
+
+          <!-- User Account Button -->
+          <button id="headerAuthBtn" onclick="App.handleHeaderAuthClick()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-bold text-ink-800 hover:border-slate-300 transition-colors cursor-pointer" title="Account & Sign In">
+            <span id="headerUserAvatar" class="w-5 h-5 rounded-full bg-limebrand-400 text-ink-900 flex items-center justify-center text-[10px] font-extrabold">G</span>
+            <span id="headerUserName" class="hidden sm:inline max-w-[110px] truncate">Sign In</span>
+          </button>
+
+          <!-- Date Period Filter -->
+          <div class="relative">
+            <select id="globalPeriodFilter" aria-label="Filter by date range" class="appearance-none bg-white border border-slate-200/80 rounded-full pl-3.5 pr-8 py-2 text-xs sm:text-sm font-semibold text-ink-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-limebrand-400/60 cursor-pointer">
+              <option value="all">All Time</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d" selected>This Month (30D)</option>
+              <option value="90d">Last 3 Months</option>
+              <option value="365d">This Year</option>
+              <option value="custom">Custom Range…</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-ink-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+
+          <!-- Currency Selector -->
+          <div class="relative hidden sm:block">
+            <select id="currencySelector" aria-label="Select Currency" class="appearance-none bg-white border border-slate-200/80 rounded-full pl-3 pr-7 py-2 text-xs sm:text-sm font-semibold text-ink-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-limebrand-400/60 cursor-pointer">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="EGP">EGP (E£)</option>
+              <option value="SAR">SAR (﷼)</option>
+              <option value="AED">AED (د.إ)</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-ink-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+
+          <!-- Reminders / Notifications -->
+          <button id="notificationsBtn" class="relative w-9 h-9 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-ink-600 hover:text-ink-900 hover:border-slate-300 transition-colors cursor-pointer" aria-label="Notifications and bill reminders">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+          </button>
+
+          <!-- Primary CTA -->
+          <button onclick="App.openTransactionModal('expense')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink-900 hover:bg-ink-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+            <svg class="w-4 h-4 text-limebrand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Entry</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Custom Date Range Bar (Shown when "Custom Range…" is selected) -->
+      <div id="customDateBar" class="hidden bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+        <span class="font-semibold text-ink-600">Custom Date Filter:</span>
+        <label class="flex items-center gap-1.5">
+          <span class="text-ink-500">From</span>
+          <input id="customStartDate" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 text-ink-900 font-medium focus:outline-none focus:ring-2 focus:ring-limebrand-400" />
+        </label>
+        <label class="flex items-center gap-1.5">
+          <span class="text-ink-500">To</span>
+          <input id="customEndDate" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 text-ink-900 font-medium focus:outline-none focus:ring-2 focus:ring-limebrand-400" />
+        </label>
+        <button id="applyCustomDateBtn" class="px-3 py-1 rounded-lg bg-limebrand-500 hover:bg-limebrand-600 text-white font-semibold cursor-pointer">Apply</button>
+      </div>
+
+      <!-- ================= MAIN CONTENT VIEWS ================= -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section space-y-5">
+          <!-- Top Bento Grid: Left 2/3 (Hero + Mid + Bottom) & Right 1/3 (Cards + History) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT / CENTER COLUMN (8 cols on lg+) -->
+            <div class="lg:col-span-8 space-y-5">
+              <!-- 1. HERO BALANCE & CASHFLOW CARD -->
+              <div class="fintech-card p-5 sm:p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <!-- Balance & Chart (8 cols) -->
+                  <div class="lg:col-span-8 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-semibold uppercase tracking-wider text-ink-400">Net Balance</span>
+                          <span id="balanceTrendBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-limebrand-100 text-limebrand-700">+12.4%</span>
+                        </div>
+                        <h1 id="heroNetBalance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-900 tabular-nums mt-1">$12,450.00</h1>
+                        <p id="heroDateSubtitle" class="text-xs text-ink-500 mt-0.5">Updated live · Filtered period summary</p>
+                      </div>
+
+                      <!-- Chart Legend -->
+                      <div class="flex items-center gap-3 text-xs font-semibold text-ink-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-limebrand-500"></span>Savings</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Income</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span>Expenses</span>
+                      </div>
+                    </div>
+
+                    <!-- Interactive Bar Chart -->
+                    <div class="relative h-[220px] sm:h-[245px] w-full">
+                      <canvas id="cashflowChart"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- Right 3 KPI Summary Cards (4 cols) -->
+                  <div class="lg:col-span-4 flex flex-col justify-between gap-3 border-t lg:border-t-0 lg:border-l border-slate-100 pt-4 lg:pt-0 lg:pl-5">
+                    <!-- Total Income -->
+                    <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 hover:border-limebrand-300 transition-colors">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-ink-500">Total Income</span>
+                        <span class="w-6 h-6 rounded-lg bg-limebrand-100 text-limebrand-700 flex items-center justify-center">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </span>
+                      </div>
+                      <p id="kpiTotalIncome" class="text-xl font-extrabold text-ink-900 tabular-nums">$15,000.00</p>
+                      <p id="kpiIncomeCount" class="text-[11px] text-ink-500 mt-0.5">0 income entries</p>
+                    </div>
+
+                    <!-- Total Expenses -->
+                    <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 hover:border-red-200 transition-colors">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-ink-500">Total Expenses</span>
+                        <span class="w-6 h-6 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                        </span>
+                      </div>
+                      <p id="kpiTotalExpenses" class="text-xl font-extrabold text-ink-900 tabular-nums">$6,700.00</p>
+                      <p id="kpiExpenseCount" class="text-[11px] text-ink-500 mt-0.5">0 expense entries</p>
+                    </div>
+
+                    <!-- Net Profit / Savings -->
+                    <div class="p-3.5 rounded-2xl bg-limebrand-50/70 border border-limebrand-200/70">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-limebrand-700">Saved / Net Profit</span>
+                        <span class="w-6 h-6 rounded-lg bg-limebrand-400 text-ink-900 flex items-center justify-center">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </span>
+                      </div>
+                      <p id="kpiNetProfit" class="text-xl font-extrabold text-ink-900 tabular-nums">$8,300.00</p>
+                      <p id="kpiSavingsRate" class="text-[11px] font-semibold text-limebrand-700 mt-0.5">55.3% savings rate</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. MIDDLE ROW: MONTHLY SPENDING LIMIT & HAPPY LEVEL / TIPS -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Monthly Spending Limit -->
+                <div class="fintech-card p-5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-3">
+                    <div>
+                      <h2 class="text-base font-bold text-ink-900">Monthly Spending Limit</h2>
+                      <p class="text-xs text-ink-500">Alerts at 80% & over-budget</p>
+                    </div>
+                    <button id="editMonthlyLimitBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-ink-600 transition-colors cursor-pointer" title="Edit monthly limit" aria-label="Edit monthly spending limit">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div>
+                    <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+                      <div id="monthlyLimitBar" class="h-full bg-limebrand-500 rounded-full transition-all duration-500" style="width: 45%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                      <span id="monthlyLimitSpent" class="text-ink-900 tabular-nums">$2,450 spent</span>
+                      <span id="monthlyLimitBadge" class="px-2 py-0.5 rounded-full bg-limebrand-100 text-limebrand-700">45% used</span>
+                      <span id="monthlyLimitTotal" class="text-ink-500 tabular-nums">of $5,500</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Optimize Your Budget & Happy Level (com.happy.money_manager) -->
+                <div class="fintech-card p-5 flex items-center justify-between gap-4 bg-gradient-to-br from-white to-limebrand-50/40">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span id="happyStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-limebrand-100 text-limebrand-700">Happy Coin · Thriving</span>
+                    </div>
+                    <h2 class="text-base font-bold text-ink-900 mb-1">Optimize your budget</h2>
+                    <p id="smartBudgetTip" class="text-xs text-ink-500 leading-relaxed mb-3">You're well within your category limits this month. Consider allocating surplus to your Reserve goal.</p>
+                    <button onclick="App.switchView('budgets')" class="inline-flex items-center gap-1 text-xs font-bold text-ink-900 hover:text-limebrand-700 transition-colors cursor-pointer">
+                      <span>Review category limits</span>
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- Animated Happy Coin Indicator -->
+                  <div id="happyCoinWidget" class="w-16 h-16 shrink-0 rounded-2xl bg-limebrand-400 text-ink-900 flex flex-col items-center justify-center shadow-md shadow-limebrand-500/20">
+                    <svg id="happyCoinFace" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                      <line x1="9" y1="9" x2="9.01" y2="9" />
+                      <line x1="15" y1="9" x2="15.01" y2="9" />
+                    </svg>
+                    <span id="happyCoinPct" class="text-[10px] font-extrabold mt-0.5">88%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. BOTTOM ROW: COST ANALYSIS, FINANCIAL HEALTH, GOAL TRACKER -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Cost Analysis -->
+                <div class="fintech-card p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <h2 class="text-base font-bold text-ink-900">Cost analysis</h2>
+                      <span class="text-[11px] font-semibold text-ink-400">By category</span>
+                    </div>
+                    <p id="costAnalysisTotal" class="text-2xl font-extrabold text-ink-900 tabular-nums mb-3">$0.00</p>
+
+                    <!-- Segmented Horizontal Bar -->
+                    <div id="costSegmentedBar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex gap-0.5 mb-4"></div>
+                  </div>
+
+                  <!-- Category Breakdown List -->
+                  <div id="costCategoryList" class="space-y-2 text-xs"></div>
+                </div>
+
+                <!-- Financial Health Gauge -->
+                <div class="fintech-card p-5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-base font-bold text-ink-900">Financial health</h2>
+                    <span class="text-[11px] font-semibold text-ink-400">Score</span>
+                  </div>
+                  <p id="financialHealthAmount" class="text-2xl font-extrabold text-ink-900 tabular-nums">$0.00</p>
+                  <p class="text-[11px] text-ink-500 mb-2">Net savings & budget score</p>
+
+                  <!-- Semi-Circular SVG Gauge -->
+                  <div class="relative flex flex-col items-center justify-center my-1">
+                    <svg viewBox="0 0 200 115" class="w-full max-w-[190px]">
+                      <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#EEF2F6" stroke-width="18" stroke-linecap="round" />
+                      <path id="healthGaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#84CC16" stroke-width="18" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="62.8" class="transition-all duration-700" />
+                    </svg>
+                    <div class="absolute bottom-2 text-center">
+                      <span id="healthScoreValue" class="text-2xl font-extrabold text-ink-900">75%</span>
+                      <span id="healthScoreLabel" class="block text-[11px] font-semibold text-limebrand-600">Good Standing</span>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-ink-400 text-center mt-1">Based on savings rate & spending limit adherence.</p>
+                </div>
+
+                <!-- Goal Tracker -->
+                <div class="fintech-card p-5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-ink-900">Goal tracker</h2>
+                    <button onclick="App.openGoalModal()" class="text-xs font-bold text-limebrand-700 hover:text-limebrand-600 bg-limebrand-50 px-2.5 py-1 rounded-full cursor-pointer transition-colors">+ Add goal</button>
+                  </div>
+                  <div id="goalTrackerList" class="space-y-3 flex-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN (4 cols on lg+): MY CARDS + QUICK ACTIONS + TRANSACTION HISTORY -->
+            <div class="lg:col-span-4 space-y-5">
+              <!-- MY CARDS & QUICK ACTIONS -->
+              <div class="fintech-card p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h2 class="text-base font-bold text-ink-900">My accounts & cards</h2>
+                  <button onclick="App.switchView('accounts')" class="text-xs font-bold text-ink-600 hover:text-ink-900 cursor-pointer">+ Manage</button>
+                </div>
+
+                <!-- Virtual Cards Carousel -->
+                <div id="cardsCarousel" class="flex gap-3 overflow-x-auto pb-2 snap-x no-scrollbar"></div>
+
+                <!-- 4 Quick Action Buttons -->
+                <div class="grid grid-cols-4 gap-2 mt-3.5 pt-3.5 border-t border-slate-100">
+                  <button onclick="App.openTransactionModal('expense')" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group">
+                    <span class="w-10 h-10 rounded-full bg-red-50 text-red-600 group-hover:bg-red-100 flex items-center justify-center transition-colors">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                    </span>
+                    <span class="text-[11px] font-semibold text-ink-700">Expense</span>
+                  </button>
+
+                  <button onclick="App.openTransactionModal('income')" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group">
+                    <span class="w-10 h-10 rounded-full bg-limebrand-100 text-limebrand-700 group-hover:bg-limebrand-200 flex items-center justify-center transition-colors">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                    </span>
+                    <span class="text-[11px] font-semibold text-ink-700">Income</span>
+                  </button>
+
+                  <button onclick="App.openTransferModal()" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group">
+                    <span class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 group-hover:bg-blue-100 flex items-center justify-center transition-colors">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    </span>
+                    <span class="text-[11px] font-semibold text-ink-700">Transfer</span>
+                  </button>
+
+                  <button onclick="App.exportCSV()" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group">
+                    <span class="w-10 h-10 rounded-full bg-slate-100 text-ink-700 group-hover:bg-slate-200 flex items-center justify-center transition-colors">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </span>
+                    <span class="text-[11px] font-semibold text-ink-700">Export</span>
+                  </button>
+                </div>
+
+                <!-- Quick Recurring Payment Strip -->
+                <div class="mt-4 pt-3.5 border-t border-slate-100">
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold text-ink-800">Quick pay · Recurring</span>
+                    <button onclick="App.switchView('goals')" class="text-[11px] font-semibold text-ink-400 hover:text-ink-900 cursor-pointer">View all</button>
+                  </div>
+                  <div id="quickRecurringStrip" class="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+                </div>
+              </div>
+
+              <!-- TRANSACTION HISTORY (RIGHT COLUMN) -->
+              <div class="fintech-card p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h2 class="text-base font-bold text-ink-900">Transaction history</h2>
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-full text-[11px] font-semibold">
+                    <button data-tx-filter="all" class="tx-quick-filter active px-2.5 py-1 rounded-full cursor-pointer">All</button>
+                    <button data-tx-filter="income" class="tx-quick-filter px-2.5 py-1 rounded-full cursor-pointer">Income</button>
+                    <button data-tx-filter="expense" class="tx-quick-filter px-2.5 py-1 rounded-full cursor-pointer">Expense</button>
+                  </div>
+                </div>
+
+                <div id="dashboardTxList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+
+                <button onclick="App.switchView('transactions')" class="w-full mt-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-ink-700 transition-colors cursor-pointer">
+                  View full ledger & date filters →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: FULL TRANSACTIONS LEDGER -->
+        <section id="view-transactions" class="view-section hidden space-y-5">
+          <div class="fintech-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h1 class="text-xl font-extrabold text-ink-900">Transactions Ledger</h1>
+                <p class="text-xs text-ink-500">Filter by date, type, category, or search notes</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="App.exportCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-ink-700 cursor-pointer">Export CSV</button>
+                <button onclick="App.openTransactionModal('expense')" class="px-4 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold cursor-pointer">+ Add Transaction</button>
+              </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+              <select id="ledgerTypeFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+                <option value="all">All Types</option>
+                <option value="income">Income Only</option>
+                <option value="expense">Expenses Only</option>
+              </select>
+              <select id="ledgerCategoryFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="ledgerAccountFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+                <option value="all">All Accounts</option>
+              </select>
+              <input id="ledgerSearchInput" type="search" placeholder="Search description or note…" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+            </div>
+
+            <!-- Ledger Table / Cards -->
+            <div id="fullLedgerContainer" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: BUDGETS & CATEGORY LIMITS -->
+        <section id="view-budgets" class="view-section hidden space-y-5">
+          <div class="fintech-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h1 class="text-xl font-extrabold text-ink-900">Monthly Category Limits</h1>
+                <p class="text-xs text-ink-500">Visual warnings trigger automatically at 80% and 100% of each category limit.</p>
+              </div>
+              <button id="editMonthlyLimitBtn2" class="px-4 py-2 rounded-xl bg-limebrand-500 hover:bg-limebrand-600 text-white text-xs font-bold cursor-pointer">Edit Overall Limit</button>
+            </div>
+            <div id="categoryBudgetsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: GOALS & RECURRING BILLS -->
+        <section id="view-goals" class="view-section hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="fintech-card p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h1 class="text-lg font-extrabold text-ink-900">Savings Goals</h1>
+                  <p class="text-xs text-ink-500">Track targets and make quick deposits</p>
+                </div>
+                <button onclick="App.openGoalModal()" class="px-3.5 py-2 rounded-xl bg-ink-900 text-white text-xs font-bold cursor-pointer">+ New Goal</button>
+              </div>
+              <div id="fullGoalsList" class="space-y-3.5"></div>
+            </div>
+
+            <div class="fintech-card p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-lg font-extrabold text-ink-900">Recurring Bills & Subscriptions</h2>
+                  <p class="text-xs text-ink-500">Log due payments with one tap</p>
+                </div>
+                <button onclick="App.openRecurringModal()" class="px-3.5 py-2 rounded-xl bg-limebrand-500 text-white text-xs font-bold cursor-pointer">+ Add Bill</button>
+              </div>
+              <div id="fullRecurringList" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ACCOUNTS & BACKUP -->
+        <section id="view-accounts" class="view-section hidden space-y-5">
+          <div class="fintech-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h1 class="text-xl font-extrabold text-ink-900">Accounts & Data Backup</h1>
+                <p class="text-xs text-ink-500">Manage your wallets, cards, and local JSON backups</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="App.openTransferModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-ink-800 cursor-pointer">Transfer Funds</button>
+                <button onclick="App.openAccountModal()" class="px-3.5 py-2 rounded-xl bg-ink-900 text-white text-xs font-bold cursor-pointer">+ Add Account</button>
+              </div>
+            </div>
+
+            <div id="fullAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"></div>
+
+            <!-- Account Authentication & Private Cloud Sync -->
+            <div class="p-4 rounded-2xl bg-limebrand-50/60 border border-limebrand-200/80 flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <h3 id="accountAuthHeading" class="text-sm font-bold text-ink-900">Private Account Sync (Vercel KV)</h3>
+                <p id="accountAuthSub" class="text-xs text-ink-600">Sign in or create an account so your financial ledger is encrypted in your own private space.</p>
+              </div>
+              <div id="accountAuthActions" class="flex flex-wrap items-center gap-2">
+                <button onclick="App.openAuthModal('login')" class="px-4 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold cursor-pointer">Sign In / Register</button>
+              </div>
+            </div>
+
+            <!-- Local Backup & Restore -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-bold text-ink-900">Local Backup & Restore (JSON / CSV)</h3>
+                <p class="text-xs text-ink-500">Your data is stored privately in your browser. Export a backup anytime.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="App.exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink-800 hover:bg-slate-100 cursor-pointer">Download Backup (.json)</button>
+                <label class="px-3.5 py-2 rounded-xl bg-limebrand-500 hover:bg-limebrand-600 text-white text-xs font-bold cursor-pointer">
+                  Restore Backup
+                  <input id="restoreJsonInput" type="file" accept=".json" class="hidden" />
+                </label>
+                <button onclick="App.resetDemoData()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer">Reset Demo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 pb-[env(safe-area-inset-bottom)] h-[68px] flex items-center justify-around" aria-label="Mobile Navigation">
+      <button data-view="dashboard" class="mobile-nav-item active flex flex-col items-center justify-center gap-0.5 w-16 h-12 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Home</span>
+      </button>
+
+      <button data-view="transactions" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 w-16 h-12 rounded-xl text-[11px] font-medium text-ink-500 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h12m0 0l-4-4m4 4l-4 4"/><path d="M16 17H4m0 0l4 4m-4-4l4-4"/></svg>
+        <span>Ledger</span>
+      </button>
+
+      <!-- Floating Center Add Button -->
+      <button onclick="App.openTransactionModal('expense')" class="-mt-6 w-14 h-14 rounded-full bg-ink-900 text-limebrand-400 shadow-lg shadow-ink-900/25 flex items-center justify-center border-4 border-canvas cursor-pointer active:scale-95 transition-transform" aria-label="Add transaction">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+
+      <button data-view="budgets" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 w-16 h-12 rounded-xl text-[11px] font-medium text-ink-500 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Budget</span>
+      </button>
+
+      <button data-view="goals" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 w-16 h-12 rounded-xl text-[11px] font-medium text-ink-500 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-ink-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalContent" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

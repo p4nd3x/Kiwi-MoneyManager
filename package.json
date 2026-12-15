@@ -1,0 +1,13 @@
+{
+  "name": "acru-happymoney",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ACRU HappyMoney — Personal Finance & Expense Tracker with Vercel Serverless Storage",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

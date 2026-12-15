@@ -1,0 +1,155 @@
+/* ==========================================================================
+   ACRU · HappyMoney — Fintech Design System & Custom Styles
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #F4F6F8;
+  --bg-card: #FFFFFF;
+  --border-subtle: rgba(226, 232, 240, 0.85);
+  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.03), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-card-hover: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --lime-primary: #84CC16;
+  --lime-bright: #9AE02E;
+  --ink-primary: #14171A;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Crisp Fintech Card */
+.fintech-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.fintech-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Sidebar States */
+.sidebar {
+  width: 244px;
+}
+
+.sidebar.collapsed {
+  width: 76px;
+}
+
+.sidebar.collapsed .sidebar-label {
+  display: none;
+}
+
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar.collapsed #collapseIcon {
+  transform: rotate(180deg);
+}
+
+/* Active Nav Items */
+.nav-item.active {
+  background-color: #14171A;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(20, 23, 26, 0.14);
+}
+
+.nav-item.active svg {
+  color: #9AE02E;
+}
+
+.mobile-nav-item.active {
+  color: #14171A;
+  background-color: #F5FCE8;
+}
+
+.mobile-nav-item.active svg {
+  color: #65A30D;
+}
+
+/* Quick Filter Pills */
+.tx-quick-filter {
+  color: #64748B;
+  transition: all 0.15s ease;
+}
+
+.tx-quick-filter.active {
+  background-color: #FFFFFF;
+  color: #14171A;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Virtual Cards */
+.virtual-card-lime {
+  background: linear-gradient(135deg, #A3E635 0%, #84CC16 55%, #65A30D 100%);
+  color: #14171A;
+}
+
+.virtual-card-dark {
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  color: #FFFFFF;
+}
+
+.virtual-card-slate {
+  background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+  color: #14171A;
+}
+
+/* Hide scrollbars cleanly where horizontal carousels exist */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle custom scrollbar for transaction history */
+#dashboardTxList::-webkit-scrollbar {
+  width: 5px;
+}
+#dashboardTxList::-webkit-scrollbar-track {
+  background: transparent;
+}
+#dashboardTxList::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+/* Tabular numbers for financial alignment */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modal animation */
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#modalContent {
+  animation: modalSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
