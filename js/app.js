@@ -63,11 +63,11 @@ const App = (() => {
     if (heading && sub && actions) {
       if (user) {
         heading.textContent = `Signed in as ${user.name} (${user.email})`;
-        sub.textContent = `Your ledger is isolated under your private account (${user.id}).`;
+        sub.textContent = `Your data is isolated under your private account (${user.id}).`;
         actions.innerHTML = `<button onclick="App.handleLogout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer">Sign Out</button>`;
       } else {
         heading.textContent = 'Private Account Sync (Vercel KV)';
-        sub.textContent = 'Sign in or create an account so your financial ledger is stored in your own private space.';
+        sub.textContent = 'Sign in or create an account so your financial data is stored in your own private space.';
         actions.innerHTML = `<button onclick="App.openAuthModal('login')" class="px-4 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold cursor-pointer">Sign In / Register</button>`;
       }
     }
@@ -125,7 +125,7 @@ const App = (() => {
         </div>
         <p id="authErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 px-3 py-2 rounded-xl"></p>
         <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-sm font-bold cursor-pointer transition-colors">
-          ${defaultMode === 'register' ? 'Create Private Account' : 'Sign In to My Ledger'}
+          ${defaultMode === 'register' ? 'Create Private Account' : 'Sign In'}
         </button>
       </form>
 
@@ -145,7 +145,7 @@ const App = (() => {
       modeInput.value = m;
       errEl.classList.add('hidden');
       nameWrap.classList.toggle('hidden', m !== 'register');
-      submitBtn.textContent = m === 'register' ? 'Create Private Account' : 'Sign In to My Ledger';
+      submitBtn.textContent = m === 'register' ? 'Create Private Account' : 'Sign In';
       tabLogin.className = `py-2 rounded-lg text-xs font-bold cursor-pointer ${m === 'login' ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-500'}`;
       tabReg.className = `py-2 rounded-lg text-xs font-bold cursor-pointer ${m === 'register' ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-500'}`;
     };
@@ -166,7 +166,7 @@ const App = (() => {
         let user;
         if (mode === 'register') {
           user = await Store.register(name, email, password);
-          showToast(`Welcome, ${user.name}! Private ledger created.`);
+          showToast(`Welcome, ${user.name}! Private account created.`);
         } else {
           user = await Store.login(email, password);
           showToast(`Welcome back, ${user.name}!`);
