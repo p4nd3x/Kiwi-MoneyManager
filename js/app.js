@@ -497,6 +497,14 @@ const App = (() => {
     });
   }
 
+  function getCardThemeClass(theme) {
+    if (theme === 'lime') return 'virtual-card-lime';
+    if (theme === 'dark') return 'virtual-card-dark';
+    if (theme === 'blue') return 'virtual-card-blue';
+    if (theme === 'purple') return 'virtual-card-purple';
+    return 'virtual-card-slate border border-slate-200';
+  }
+
   function renderCardsCarousel() {
     const container = document.getElementById('cardsCarousel');
     if (!container) return;
@@ -504,23 +512,23 @@ const App = (() => {
     container.innerHTML = '';
 
     accounts.forEach((acc) => {
-      const themeCls =
-        acc.theme === 'lime'
-          ? 'virtual-card-lime'
-          : acc.theme === 'dark'
-          ? 'virtual-card-dark'
-          : 'virtual-card-slate border border-slate-200';
+      const themeCls = getCardThemeClass(acc.theme);
 
       const card = document.createElement('div');
-      card.className = `${themeCls} min-w-[230px] flex-1 rounded-2xl p-4 flex flex-col justify-between h-[132px] snap-start shadow-sm`;
+      card.className = `${themeCls} min-w-[230px] flex-1 rounded-2xl p-4 flex flex-col justify-between h-[132px] snap-start shadow-sm cursor-pointer transition-transform hover:scale-[1.01]`;
+      card.onclick = () => openEditAccountModal(acc.id);
+      card.title = 'Click to edit virtual card name, balance, or color';
       card.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold opacity-85">${escapeHtml(acc.name)}</span>
-          <span class="text-[10px] font-extrabold uppercase tracking-widest opacity-75">${acc.type}</span>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold opacity-90 truncate">${escapeHtml(acc.name)}</span>
+          <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider opacity-80 shrink-0">
+            VIRTUAL
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </span>
         </div>
         <div>
           <p class="text-xl font-extrabold tabular-nums">${Store.formatMoney(acc.balance)}</p>
-          <p class="text-[11px] font-semibold opacity-75 mt-0.5">•••• ${escapeHtml(acc.last4)}</p>
+          <p class="text-[11px] font-semibold opacity-75 mt-0.5">Tap to edit card</p>
         </div>
       `;
       container.appendChild(card);
@@ -756,23 +764,18 @@ const App = (() => {
     grid.innerHTML = '';
 
     Store.getState().accounts.forEach((acc) => {
-      const themeCls =
-        acc.theme === 'lime'
-          ? 'virtual-card-lime'
-          : acc.theme === 'dark'
-          ? 'virtual-card-dark'
-          : 'virtual-card-slate border border-slate-200';
+      const themeCls = getCardThemeClass(acc.theme);
 
       const card = document.createElement('div');
       card.className = `${themeCls} rounded-2xl p-5 flex flex-col justify-between h-[145px] shadow-sm`;
       card.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-bold">${escapeHtml(acc.name)}</span>
-          <span class="text-[11px] font-bold uppercase opacity-75">${acc.type}</span>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-bold truncate">${escapeHtml(acc.name)}</span>
+          <button onclick="App.openEditAccountModal('${acc.id}')" class="px-2.5 py-1 rounded-full bg-black/15 hover:bg-black/25 text-[11px] font-bold cursor-pointer transition-colors">Edit</button>
         </div>
         <div>
           <p class="text-2xl font-extrabold tabular-nums">${Store.formatMoney(acc.balance)}</p>
-          <p class="text-xs opacity-75 mt-0.5">Account •••• ${escapeHtml(acc.last4)}</p>
+          <p class="text-xs opacity-75 mt-0.5">Virtual Card</p>
         </div>
       `;
       grid.appendChild(card);
@@ -1034,36 +1037,137 @@ const App = (() => {
     };
   }
 
+  function buildColorSwatches(selectedTheme = 'lime') {
+    const colors = [
+      { id: 'lime', label: 'Lime', swatch: 'bg-[#84CC16]' },
+      { id: 'dark', label: 'Dark', swatch: 'bg-[#0F172A]' },
+      { id: 'slate', label: 'Silver', swatch: 'bg-[#CBD5E1]' },
+      { id: 'blue', label: 'Blue', swatch: 'bg-[#2563EB]' },
+      { id: 'purple', label: 'Purple', swatch: 'bg-[#7C3AED]' },
+    ];
+    return colors
+      .map(
+        (c) => `
+        <button type="button" data-card-color="${c.id}" class="card-color-btn flex flex-col items-center gap-1 p-2 rounded-xl border-2 cursor-pointer transition-all ${
+          selectedTheme === c.id ? 'border-ink-900 bg-slate-50' : 'border-transparent hover:bg-slate-50'
+        }">
+          <span class="w-7 h-7 rounded-full ${c.swatch} shadow-xs"></span>
+          <span class="text-[10px] font-bold text-ink-700">${c.label}</span>
+        </button>`
+      )
+      .join('');
+  }
+
+  function wireColorSwatches(hiddenInputId) {
+    document.querySelectorAll('.card-color-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-card-color');
+        document.getElementById(hiddenInputId).value = val;
+        document.querySelectorAll('.card-color-btn').forEach((b) => {
+          b.classList.toggle('border-ink-900', b === btn);
+          b.classList.toggle('bg-slate-50', b === btn);
+          b.classList.toggle('border-transparent', b !== btn);
+        });
+      });
+    });
+  }
+
   function openAccountModal() {
     showModal(`
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-extrabold text-ink-900">Add Account</h2>
+        <h2 class="text-lg font-extrabold text-ink-900">New Virtual Card</h2>
         <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <form id="accForm" class="space-y-3.5">
-        <input id="accName" type="text" required placeholder="Account Name (e.g., Savings Vault)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-        <input id="accBalance" type="number" step="0.01" value="0" required placeholder="Opening Balance ($)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
-        <select id="accTheme" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-          <option value="lime">Lime Card</option>
-          <option value="dark">Dark Matte</option>
-          <option value="slate">Silver Slate</option>
-        </select>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-ink-900 text-white text-sm font-bold cursor-pointer">Add Account</button>
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Card Name</label>
+          <input id="accName" type="text" required placeholder="e.g., Daily Spending, Savings Card" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Starting Balance ($)</label>
+          <input id="accBalance" type="number" step="0.01" value="0" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1.5">Card Color</label>
+          <input type="hidden" id="accTheme" value="lime" />
+          <div class="grid grid-cols-5 gap-1.5">${buildColorSwatches('lime')}</div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-ink-900 text-white text-sm font-bold cursor-pointer">Create Virtual Card</button>
       </form>
     `);
+    wireColorSwatches('accTheme');
     document.getElementById('accForm').onsubmit = (e) => {
       e.preventDefault();
       Store.addAccount(
         document.getElementById('accName').value.trim(),
         document.getElementById('accBalance').value,
-        'card',
+        'virtual',
         document.getElementById('accTheme').value
       );
       refreshAccountFilters();
       closeModal();
       renderAll();
-      showToast('Account created');
+      showToast('Virtual card created');
     };
+  }
+
+  function openEditAccountModal(accId) {
+    const acc = Store.getState().accounts.find((a) => a.id === accId);
+    if (!acc) return;
+    const canDelete = Store.getState().accounts.length > 1;
+
+    showModal(`
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-ink-900">Edit Virtual Card</h2>
+        <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <form id="editAccForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Card Name</label>
+          <input id="editAccName" type="text" value="${escapeHtml(acc.name)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Balance ($)</label>
+          <input id="editAccBalance" type="number" step="0.01" value="${acc.balance}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-base font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1.5">Card Color</label>
+          <input type="hidden" id="editAccTheme" value="${acc.theme || 'lime'}" />
+          <div class="grid grid-cols-5 gap-1.5">${buildColorSwatches(acc.theme || 'lime')}</div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-ink-900 text-white text-sm font-bold cursor-pointer">Save Changes</button>
+        ${
+          canDelete
+            ? `<button type="button" id="deleteAccBtn" class="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer">Delete Virtual Card</button>`
+            : ''
+        }
+      </form>
+    `);
+    wireColorSwatches('editAccTheme');
+
+    document.getElementById('editAccForm').onsubmit = (e) => {
+      e.preventDefault();
+      Store.updateAccount(acc.id, {
+        name: document.getElementById('editAccName').value,
+        balance: document.getElementById('editAccBalance').value,
+        theme: document.getElementById('editAccTheme').value,
+      });
+      refreshAccountFilters();
+      closeModal();
+      renderAll();
+      showToast('Virtual card updated');
+    };
+
+    const delBtn = document.getElementById('deleteAccBtn');
+    if (delBtn) {
+      delBtn.onclick = () => {
+        Store.deleteAccount(acc.id);
+        refreshAccountFilters();
+        closeModal();
+        renderAll();
+        showToast('Virtual card removed');
+      };
+    }
   }
 
   function openRecurringModal() {
@@ -1239,6 +1343,7 @@ const App = (() => {
     openDepositModal,
     openTransferModal,
     openAccountModal,
+    openEditAccountModal,
     openRecurringModal,
     logRecurringNow,
     deleteTx,

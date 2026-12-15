@@ -39,6 +39,28 @@ const Store = (() => {
     return d.toISOString().split('T')[0];
   }
 
+  function createEmptyUserState() {
+    return {
+      currency: 'USD',
+      monthlyLimit: 2000,
+      categoryLimits: {
+        Housing: 800,
+        Subscriptions: 100,
+        Food: 400,
+        Transportation: 200,
+        Healthcare: 150,
+        Investments: 200,
+        Others: 150,
+      },
+      accounts: [
+        { id: 'acc-1', name: 'Main Virtual Card', last4: '0001', type: 'virtual', theme: 'lime', balance: 0 },
+      ],
+      transactions: [],
+      goals: [],
+      recurring: [],
+    };
+  }
+
   function createDefaultState() {
     return {
       currency: 'USD',
@@ -154,8 +176,8 @@ const Store = (() => {
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed');
     currentUser = data.user;
-    // Fresh isolated ledger for new user
-    state = createDefaultState();
+    // Fresh empty ledger for new user (no demo money or fake transactions)
+    state = createEmptyUserState();
     localStorage.setItem(getStorageKey(), JSON.stringify(state));
     await pushToBackend();
     return currentUser;
@@ -224,14 +246,17 @@ const Store = (() => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data && data.state && Array.isArray(data.state.transactions)) {
-        state = { ...createDefaultState(), ...data.state };
+        state = { ...createEmptyUserState(), ...data.state };
         localStorage.setItem(getStorageKey(), JSON.stringify(state));
         const label = data.storage === 'vercel-kv' ? 'Cloud · Vercel KV' : data.storage === 'local-file' ? 'Synced · Private' : 'Synced · Temp';
         notifySync({ state: 'synced', storage: data.storage, message: label });
         return true;
       }
+      // First-time authenticated user on server: initialize empty state
+      state = createEmptyUserState();
+      localStorage.setItem(getStorageKey(), JSON.stringify(state));
       await pushToBackend();
-      return false;
+      return true;
     } catch {
       notifySync({ state: 'local', storage: 'localStorage', message: 'Offline · Local' });
       return false;
@@ -402,16 +427,34 @@ const Store = (() => {
     saveState();
   }
 
-  function addAccount(name, balance, type = 'card', theme = 'dark') {
+  function addAccount(name, balance, type = 'virtual', theme = 'lime') {
     state.accounts.push({
       id: 'acc-' + Date.now(),
       name,
       balance: parseFloat(balance) || 0,
-      type,
+      type: 'virtual',
       theme,
       last4: String(Math.floor(1000 + Math.random() * 9000)),
     });
     saveState();
+  }
+
+  function updateAccount(id, updates) {
+    const acc = state.accounts.find((a) => a.id === id);
+    if (!acc) return false;
+    if (updates.name !== undefined) acc.name = String(updates.name).trim() || acc.name;
+    if (updates.balance !== undefined) acc.balance = parseFloat(updates.balance) || 0;
+    if (updates.theme !== undefined) acc.theme = updates.theme;
+    acc.type = 'virtual';
+    saveState();
+    return true;
+  }
+
+  function deleteAccount(id) {
+    if (state.accounts.length <= 1) return false;
+    state.accounts = state.accounts.filter((a) => a.id !== id);
+    saveState();
+    return true;
   }
 
   function addRecurring(title, category, amount, dueDay, accountId) {
@@ -474,6 +517,8 @@ const Store = (() => {
     depositGoal,
     deleteGoal,
     addAccount,
+    updateAccount,
+    deleteAccount,
     addRecurring,
     setCurrency,
     setMonthlyLimit,

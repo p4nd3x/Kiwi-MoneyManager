@@ -104,6 +104,16 @@ body {
   color: #14171A;
 }
 
+.virtual-card-blue {
+  background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+}
+
+.virtual-card-purple {
+  background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+  color: #FFFFFF;
+}
+
 /* Hide scrollbars cleanly where horizontal carousels exist */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
