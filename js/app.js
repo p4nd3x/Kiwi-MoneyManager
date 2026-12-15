@@ -10,6 +10,13 @@ const App = (() => {
   let globalSearch = '';
   let quickTxFilter = 'all';
 
+  function hideAppLoader() {
+    const loader = document.getElementById('appLoader');
+    if (!loader) return;
+    loader.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => loader.classList.add('hidden'), 300);
+  }
+
   function init() {
     bindNavigation();
     bindFilters();
@@ -17,7 +24,6 @@ const App = (() => {
     populateStaticSelects();
 
     Store.onSyncChange(updateSyncBadge);
-    renderAll();
 
     Store.checkAuth().then((user) => {
       updateAuthUI(user);
@@ -25,6 +31,7 @@ const App = (() => {
       const currSel = document.getElementById('currencySelector');
       if (currSel) currSel.value = Store.getState().currency;
       renderAll();
+      hideAppLoader();
       if (!user && window.location.protocol !== 'file:') {
         openAuthModal('login');
       }
@@ -153,11 +160,15 @@ const App = (() => {
     tabLogin.onclick = () => setMode('login');
     tabReg.onclick = () => setMode('register');
 
+    let isSubmitting = false;
     document.getElementById('authForm').onsubmit = async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
       errEl.classList.add('hidden');
       submitBtn.disabled = true;
       const mode = modeInput.value;
+      submitBtn.textContent = mode === 'register' ? 'Creating account…' : 'Signing in…';
       const email = document.getElementById('authEmailInput').value.trim();
       const password = document.getElementById('authPasswordInput').value;
       const name = document.getElementById('authNameInput').value.trim();
@@ -166,21 +177,22 @@ const App = (() => {
         let user;
         if (mode === 'register') {
           user = await Store.register(name, email, password);
-          showToast(`Welcome, ${user.name}! Private account created.`);
         } else {
           user = await Store.login(email, password);
-          showToast(`Welcome back, ${user.name}!`);
         }
+        closeModal();
         updateAuthUI(user);
         refreshAccountFilters();
         const currSel = document.getElementById('currencySelector');
         if (currSel) currSel.value = Store.getState().currency;
-        closeModal();
         renderAll();
+        showToast(mode === 'register' ? `Welcome, ${user.name}!` : `Welcome back, ${user.name}!`);
       } catch (err) {
         errEl.textContent = err.message || 'Authentication failed';
         errEl.classList.remove('hidden');
+        submitBtn.textContent = mode === 'register' ? 'Create Private Account' : 'Sign In';
       } finally {
+        isSubmitting = false;
         submitBtn.disabled = false;
       }
     };

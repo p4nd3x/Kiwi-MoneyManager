@@ -163,3 +163,23 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Splash Loader Animations */
+@keyframes loaderFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+
+@keyframes loaderSlide {
+  0% { width: 15%; transform: translateX(-20%); }
+  50% { width: 60%; transform: translateX(45%); }
+  100% { width: 15%; transform: translateX(520%); }
+}
+
+.loader-float {
+  animation: loaderFloat 1.8s ease-in-out infinite;
+}
+
+.loader-bar {
+  animation: loaderSlide 1.3s ease-in-out infinite;
+}

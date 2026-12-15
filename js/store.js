@@ -114,11 +114,11 @@ const Store = (() => {
   function loadState() {
     try {
       const raw = localStorage.getItem(getStorageKey());
-      if (!raw) return createDefaultState();
+      if (!raw) return createEmptyUserState();
       const parsed = JSON.parse(raw);
-      return { ...createDefaultState(), ...parsed };
+      return { ...createEmptyUserState(), ...parsed };
     } catch {
-      return createDefaultState();
+      return createEmptyUserState();
     }
   }
 
@@ -147,7 +147,7 @@ const Store = (() => {
       return null;
     }
     try {
-      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error('Auth check failed');
       const data = await res.json();
       currentUser = data.user || null;
@@ -242,7 +242,7 @@ const Store = (() => {
     }
     try {
       notifySync({ state: 'syncing', storage: 'connecting', message: 'Loading…' });
-      const res = await fetch('/api/state', { credentials: 'same-origin' });
+      const res = await fetch('/api/state', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data && data.state && Array.isArray(data.state.transactions)) {

@@ -38,20 +38,42 @@ function getStorageMode() {
   return 'local-file';
 }
 
+async function redisCommand(redis, args) {
+  const res = await fetch(redis.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${redis.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) {
+    throw new Error(`Redis command ${args[0]} failed with status ${res.status}`);
+  }
+  const payload = await res.json();
+  return payload ? payload.result : null;
+}
+
+function safeParseJson(val) {
+  let out = val;
+  for (let i = 0; i < 2 && typeof out === 'string'; i++) {
+    try {
+      out = JSON.parse(out);
+    } catch {
+      break;
+    }
+  }
+  return out;
+}
+
 async function readState(workspace) {
   const key = `acru:state:${sanitizeWorkspace(workspace)}`;
   const redis = getRedisConfig();
 
   if (redis) {
-    const res = await fetch(`${redis.url}/get/${encodeURIComponent(key)}`, {
-      headers: { Authorization: `Bearer ${redis.token}` },
-    });
-    if (!res.ok) {
-      throw new Error(`Redis GET failed with status ${res.status}`);
-    }
-    const payload = await res.json();
-    if (!payload || payload.result == null) return null;
-    return typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+    const raw = await redisCommand(redis, ['GET', key]);
+    if (raw == null) return null;
+    return safeParseJson(raw);
   }
 
   const filePath = getFilePath(workspace);
@@ -69,17 +91,7 @@ async function writeState(workspace, stateObj) {
   });
 
   if (redis) {
-    const res = await fetch(`${redis.url}/set/${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${redis.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(serialized),
-    });
-    if (!res.ok) {
-      throw new Error(`Redis SET failed with status ${res.status}`);
-    }
+    await redisCommand(redis, ['SET', key, serialized]);
     return { ok: true, mode: 'vercel-kv' };
   }
 
@@ -95,13 +107,9 @@ async function readUser(email) {
   const redis = getRedisConfig();
 
   if (redis) {
-    const res = await fetch(`${redis.url}/get/${encodeURIComponent(key)}`, {
-      headers: { Authorization: `Bearer ${redis.token}` },
-    });
-    if (!res.ok) throw new Error(`Redis GET user failed (${res.status})`);
-    const payload = await res.json();
-    if (!payload || payload.result == null) return null;
-    return typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+    const raw = await redisCommand(redis, ['GET', key]);
+    if (raw == null) return null;
+    return safeParseJson(raw);
   }
 
   const isVercel = Boolean(process.env.VERCEL);
@@ -118,15 +126,7 @@ async function writeUser(user) {
   const redis = getRedisConfig();
 
   if (redis) {
-    const res = await fetch(`${redis.url}/set/${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${redis.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(JSON.stringify(user)),
-    });
-    if (!res.ok) throw new Error(`Redis SET user failed (${res.status})`);
+    await redisCommand(redis, ['SET', key, JSON.stringify(user)]);
     return true;
   }
 
