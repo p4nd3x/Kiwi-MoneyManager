@@ -175,14 +175,8 @@
           />
         </div>
 
-        <!-- Right Controls: Sync Status, Date Filter, Currency, Notifications, Add CTA -->
+        <!-- Right Controls: Account, Date Filter, Currency, Notifications, Add CTA -->
         <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
-          <!-- Cloud / Local Sync Status Pill -->
-          <button id="syncStatusPill" onclick="App.switchView('accounts')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-[11px] font-semibold text-ink-600 hover:border-slate-300 transition-colors cursor-pointer" title="Storage & Cloud Sync Status">
-            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-limebrand-500"></span>
-            <span id="syncStatusText">Guest · Local</span>
-          </button>
-
           <!-- User Account Button -->
           <button id="headerAuthBtn" onclick="App.handleHeaderAuthClick()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-bold text-ink-800 hover:border-slate-300 transition-colors cursor-pointer" title="Account & Sign In">
             <span id="headerUserAvatar" class="w-5 h-5 rounded-full bg-limebrand-400 text-ink-900 flex items-center justify-center text-[10px] font-extrabold">G</span>
