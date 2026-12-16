@@ -31,10 +31,6 @@
       </a>
 
       <div class="flex items-center gap-2">
-        <a href="docs/Kiwi-Money-Manager-Guide-AR.pdf" download class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-limebrand-500 hover:bg-limebrand-600 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>تحميل PDF للفريق</span>
-        </a>
         <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink-900 hover:bg-ink-800 text-white text-xs sm:text-sm font-bold transition-colors">
           <span>فتح التطبيق</span>
         </a>
@@ -63,7 +59,6 @@
         <a href="#transactions" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-limebrand-100 hover:text-limebrand-700 transition-colors">3. الدخل والمصروفات</a>
         <a href="#budgets" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-limebrand-100 hover:text-limebrand-700 transition-colors">4. الميزانية والتحليل</a>
         <a href="#filters" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-limebrand-100 hover:text-limebrand-700 transition-colors">5. الفلترة والتصدير</a>
-        <a href="#architecture" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-limebrand-100 hover:text-limebrand-700 transition-colors">6. كيف يعمل النظام؟</a>
       </div>
     </section>
 
@@ -76,7 +71,7 @@
           <h2 class="text-lg font-extrabold text-ink-900">إنشاء الحساب وتسجيل الدخول</h2>
         </div>
         <p class="text-sm text-ink-600 leading-relaxed">
-          كل مستخدم أو عضو في الفريق يمتلك حسابًا مستقلاً تمامًا ببياناته ومعاملاته الخاصة:
+          كل مستخدم يمتلك حسابًا مستقلاً تمامًا ببياناته ومعاملاته الخاصة:
         </p>
         <ul class="space-y-2 text-sm text-ink-700 list-disc pr-5">
           <li>عند فتح التطبيق، اختر <strong>Create Account</strong> وأدخل الاسم والبريد الإلكتروني وكلمة المرور (6 أحرف فأكثر).</li>
@@ -139,20 +134,6 @@
           <li>من الشريط العلوي يمكنك الفلترة حسب: <strong>All Time</strong>، <strong>Last 7 Days</strong>، <strong>This Month (30D)</strong>، <strong>Last 3 Months</strong>، <strong>This Year</strong>، أو <strong>Custom Range</strong> (من تاريخ / إلى تاريخ).</li>
           <li>يمكنك تبديل العملة بين <strong>USD, EUR, GBP, EGP, SAR, AED</strong> مع تحويل فوري لجميع الأرقام.</li>
           <li>اضغط <strong>Export</strong> لتنزيل المعاملات المفلترة كملف <strong>CSV</strong> (متوافق مع Excel)، أو استخدم <strong>Backup (.json)</strong> من صفحة الحسابات.</li>
-        </ul>
-      </article>
-
-      <!-- 6. Architecture -->
-      <article id="architecture" class="doc-card p-6 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-ink-900 text-white flex items-center justify-center font-extrabold text-sm">6</span>
-          <h2 class="text-lg font-extrabold text-ink-900">كيف يعمل النظام تقنيًا؟</h2>
-        </div>
-        <ul class="space-y-2 text-sm text-ink-700 list-disc pr-5">
-          <li><strong>الواجهة الأمامية:</strong> HTML5 + Tailwind CSS + Vanilla JS + Chart.js بدون تعقيدات بناء، سريعة الاستجابة على كل الشاشات.</li>
-          <li><strong>الخادم الخلفي (Backend):</strong> دوال <strong>Vercel Serverless Functions</strong> في مجلد <code>/api</code> (لا تحتاج أي VPS خارجي).</li>
-          <li><strong>قاعدة البيانات:</strong> <strong>Upstash Redis</strong> عبر REST API مع عزل بيانات كل مستخدم تحت معرفه الخاص <code>acru:state:&lt;userId&gt;</code>.</li>
-          <li><strong>الأمان:</strong> كلمات المرور مشفرة بخوارزمية <code>scrypt</code> مع Salt عشوائي، وجلسات موقعة بـ <code>HMAC-SHA256</code>.</li>
         </ul>
       </article>
     </div>

@@ -119,7 +119,7 @@ const Charts = (() => {
           callbacks: {
             label: (ctx) => {
               const val = Number(ctx.parsed.y || 0).toLocaleString('en-US', {
-                maximumFractionDigits: 0,
+                maximumFractionDigits: 2,
               });
               return ` ${ctx.dataset.label}: ${curr.symbol}${val}`;
             },

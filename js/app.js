@@ -328,6 +328,10 @@ const App = (() => {
 
   function renderAll() {
     const state = Store.getState();
+    const currSel = document.getElementById('currencySelector');
+    if (currSel && currSel.value !== state.currency) {
+      currSel.value = state.currency;
+    }
     const filteredTxs = getActiveTransactions();
     const summary = Store.computeSummary(filteredTxs);
 
@@ -825,6 +829,7 @@ const App = (() => {
   function openTransactionModal(defaultType = 'expense') {
     const accounts = Store.getState().accounts;
     const today = new Date().toISOString().split('T')[0];
+    const curr = Store.getCurrency();
 
     const buildCatOptions = (type) =>
       Store.CATEGORIES.filter((c) => c.type === type)
@@ -844,7 +849,7 @@ const App = (() => {
         <input type="hidden" id="txTypeInput" value="${defaultType}" />
 
         <div>
-          <label class="block text-xs font-bold text-ink-600 mb-1">Amount (USD base)</label>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Amount (${curr.code} · ${curr.symbol})</label>
           <input id="txAmountInput" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold focus:outline-none focus:ring-2 focus:ring-limebrand-400" />
         </div>
 
@@ -901,7 +906,7 @@ const App = (() => {
       e.preventDefault();
       Store.addTransaction({
         type: typeInput.value,
-        amount: document.getElementById('txAmountInput').value,
+        amount: Store.toBaseUSD(document.getElementById('txAmountInput').value),
         title: document.getElementById('txTitleInput').value.trim(),
         category: catInput.value,
         date: document.getElementById('txDateInput').value,
@@ -916,6 +921,8 @@ const App = (() => {
 
   function openMonthlyLimitModal() {
     const current = Store.getState().monthlyLimit;
+    const curr = Store.getCurrency();
+    const displayCurrent = String(Store.fromBaseUSD(current));
     showModal(`
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-ink-900">Monthly Spending Limit</h2>
@@ -923,15 +930,17 @@ const App = (() => {
       </div>
       <form id="limitForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-ink-600 mb-1">Limit Amount (USD base)</label>
-          <input id="limitInput" type="number" step="10" min="50" value="${current}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+          <label class="block text-xs font-bold text-ink-600 mb-1">Limit Amount (${curr.code} · ${curr.symbol})</label>
+          <input id="limitInput" type="number" step="0.01" min="1" value="${displayCurrent}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-ink-900 text-white text-sm font-bold cursor-pointer">Update Limit</button>
       </form>
     `);
     document.getElementById('limitForm').onsubmit = (e) => {
       e.preventDefault();
-      Store.setMonthlyLimit(document.getElementById('limitInput').value);
+      const raw = document.getElementById('limitInput').value;
+      const valUSD = raw === displayCurrent ? current : Store.toBaseUSD(raw);
+      Store.setMonthlyLimit(valUSD);
       closeModal();
       renderAll();
       showToast('Monthly limit updated');
@@ -940,19 +949,26 @@ const App = (() => {
 
   function openCategoryLimitModal(catId) {
     const current = Store.getState().categoryLimits[catId] ?? 500;
+    const curr = Store.getCurrency();
+    const displayCurrent = String(Store.fromBaseUSD(current));
     showModal(`
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-ink-900">${catId} Limit</h2>
         <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <form id="catLimitForm" class="space-y-4">
-        <input id="catLimitInput" type="number" step="10" min="0" value="${current}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+        <div>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Limit Amount (${curr.code} · ${curr.symbol})</label>
+          <input id="catLimitInput" type="number" step="0.01" min="0" value="${displayCurrent}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+        </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-limebrand-500 text-white text-sm font-bold cursor-pointer">Save Category Limit</button>
       </form>
     `);
     document.getElementById('catLimitForm').onsubmit = (e) => {
       e.preventDefault();
-      Store.setCategoryLimit(catId, document.getElementById('catLimitInput').value);
+      const raw = document.getElementById('catLimitInput').value;
+      const valUSD = raw === displayCurrent ? current : Store.toBaseUSD(raw);
+      Store.setCategoryLimit(catId, valUSD);
       closeModal();
       renderAll();
       showToast(`${catId} limit updated`);
@@ -960,6 +976,7 @@ const App = (() => {
   }
 
   function openGoalModal() {
+    const curr = Store.getCurrency();
     showModal(`
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-ink-900">New Savings Goal</h2>
@@ -972,12 +989,12 @@ const App = (() => {
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-ink-600 mb-1">Target ($)</label>
-            <input id="goalTarget" type="number" min="10" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+            <label class="block text-xs font-bold text-ink-600 mb-1">Target (${curr.symbol})</label>
+            <input id="goalTarget" type="number" step="0.01" min="1" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-ink-600 mb-1">Initial Saved ($)</label>
-            <input id="goalCurrent" type="number" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+            <label class="block text-xs font-bold text-ink-600 mb-1">Initial Saved (${curr.symbol})</label>
+            <input id="goalCurrent" type="number" step="0.01" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
           </div>
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-ink-900 text-white text-sm font-bold cursor-pointer">Create Goal</button>
@@ -987,8 +1004,8 @@ const App = (() => {
       e.preventDefault();
       Store.addGoal(
         document.getElementById('goalName').value.trim(),
-        document.getElementById('goalTarget').value,
-        document.getElementById('goalCurrent').value
+        Store.toBaseUSD(document.getElementById('goalTarget').value),
+        Store.toBaseUSD(document.getElementById('goalCurrent').value)
       );
       closeModal();
       renderAll();
@@ -997,19 +1014,20 @@ const App = (() => {
   }
 
   function openDepositModal(goalId) {
+    const curr = Store.getCurrency();
     showModal(`
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-ink-900">Deposit to Goal</h2>
         <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <form id="depForm" class="space-y-4">
-        <input id="depAmount" type="number" min="1" step="1" required placeholder="Amount to add ($)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+        <input id="depAmount" type="number" min="0.01" step="0.01" required placeholder="Amount to add (${curr.symbol})" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
         <button type="submit" class="w-full py-2.5 rounded-xl bg-limebrand-500 text-white text-sm font-bold cursor-pointer">Add Deposit</button>
       </form>
     `);
     document.getElementById('depForm').onsubmit = (e) => {
       e.preventDefault();
-      Store.depositGoal(goalId, document.getElementById('depAmount').value);
+      Store.depositGoal(goalId, Store.toBaseUSD(document.getElementById('depAmount').value));
       closeModal();
       renderAll();
       showToast('Goal progress updated');
@@ -1018,7 +1036,8 @@ const App = (() => {
 
   function openTransferModal() {
     const accounts = Store.getState().accounts;
-    const opts = accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+    const curr = Store.getCurrency();
+    const opts = accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)} (${Store.formatMoney(a.balance)})</option>`).join('');
     showModal(`
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-ink-900">Transfer Between Accounts</h2>
@@ -1034,8 +1053,8 @@ const App = (() => {
           <select id="trTo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${opts}</select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-ink-600 mb-1">Amount ($)</label>
-          <input id="trAmount" type="number" min="1" step="0.01" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+          <label class="block text-xs font-bold text-ink-600 mb-1">Amount (${curr.code} · ${curr.symbol})</label>
+          <input id="trAmount" type="number" min="0.01" step="0.01" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-ink-900 text-white text-sm font-bold cursor-pointer">Complete Transfer</button>
       </form>
@@ -1045,7 +1064,7 @@ const App = (() => {
       const ok = Store.transferFunds(
         document.getElementById('trFrom').value,
         document.getElementById('trTo').value,
-        document.getElementById('trAmount').value
+        Store.toBaseUSD(document.getElementById('trAmount').value)
       );
       if (!ok) {
         showToast('Select two different accounts and a valid amount');
@@ -1093,6 +1112,7 @@ const App = (() => {
   }
 
   function openAccountModal() {
+    const curr = Store.getCurrency();
     showModal(`
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-ink-900">New Virtual Card</h2>
@@ -1104,7 +1124,7 @@ const App = (() => {
           <input id="accName" type="text" required placeholder="e.g., Daily Spending, Savings Card" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-ink-600 mb-1">Starting Balance ($)</label>
+          <label class="block text-xs font-bold text-ink-600 mb-1">Starting Balance (${curr.code} · ${curr.symbol})</label>
           <input id="accBalance" type="number" step="0.01" value="0" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
         </div>
         <div>
@@ -1120,7 +1140,7 @@ const App = (() => {
       e.preventDefault();
       Store.addAccount(
         document.getElementById('accName').value.trim(),
-        document.getElementById('accBalance').value,
+        Store.toBaseUSD(document.getElementById('accBalance').value),
         'virtual',
         document.getElementById('accTheme').value
       );
@@ -1135,6 +1155,8 @@ const App = (() => {
     const acc = Store.getState().accounts.find((a) => a.id === accId);
     if (!acc) return;
     const canDelete = Store.getState().accounts.length > 1;
+    const curr = Store.getCurrency();
+    const displayBalance = String(Store.fromBaseUSD(acc.balance));
 
     showModal(`
       <div class="flex items-center justify-between mb-4">
@@ -1147,8 +1169,8 @@ const App = (() => {
           <input id="editAccName" type="text" value="${escapeHtml(acc.name)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-ink-600 mb-1">Balance ($)</label>
-          <input id="editAccBalance" type="number" step="0.01" value="${acc.balance}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-base font-bold" />
+          <label class="block text-xs font-bold text-ink-600 mb-1">Balance (${curr.code} · ${curr.symbol})</label>
+          <input id="editAccBalance" type="number" step="0.01" value="${displayBalance}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-base font-bold" />
         </div>
         <div>
           <label class="block text-xs font-bold text-ink-600 mb-1.5">Card Color</label>
@@ -1167,9 +1189,11 @@ const App = (() => {
 
     document.getElementById('editAccForm').onsubmit = (e) => {
       e.preventDefault();
+      const rawBal = document.getElementById('editAccBalance').value;
+      const balanceUSD = rawBal === displayBalance ? acc.balance : Store.toBaseUSD(rawBal);
       Store.updateAccount(acc.id, {
         name: document.getElementById('editAccName').value,
-        balance: document.getElementById('editAccBalance').value,
+        balance: balanceUSD,
         theme: document.getElementById('editAccTheme').value,
       });
       refreshAccountFilters();
@@ -1191,6 +1215,7 @@ const App = (() => {
   }
 
   function openRecurringModal() {
+    const curr = Store.getCurrency();
     const opts = Store.getState().accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
     const catOpts = Store.CATEGORIES.filter((c) => c.type === 'expense')
       .map((c) => `<option value="${c.id}">${c.label}</option>`)
@@ -1204,7 +1229,7 @@ const App = (() => {
       <form id="recForm" class="space-y-3.5">
         <input id="recTitle" type="text" required placeholder="Bill Name (e.g., Internet, Rent)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
         <div class="grid grid-cols-2 gap-3">
-          <input id="recAmount" type="number" step="0.01" min="1" required placeholder="Amount ($)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+          <input id="recAmount" type="number" step="0.01" min="0.01" required placeholder="Amount (${curr.symbol})" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
           <input id="recDay" type="number" min="1" max="31" value="1" required placeholder="Due Day" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
         </div>
         <select id="recCat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${catOpts}</select>
@@ -1217,7 +1242,7 @@ const App = (() => {
       Store.addRecurring(
         document.getElementById('recTitle').value.trim(),
         document.getElementById('recCat').value,
-        document.getElementById('recAmount').value,
+        Store.toBaseUSD(document.getElementById('recAmount').value),
         document.getElementById('recDay').value,
         document.getElementById('recAcc').value
       );
@@ -1276,8 +1301,9 @@ const App = (() => {
   /* ================= EXPORT & BACKUP ================= */
   function exportCSV() {
     const txs = getActiveTransactions();
-    const header = ['Date', 'Type', 'Title', 'Category', 'Amount (USD)', 'Note'];
-    const rows = txs.map((t) => [t.date, t.type, `"${t.title.replace(/"/g, '""')}"`, t.category, t.amount, `"${(t.note || '').replace(/"/g, '""')}"`]);
+    const curr = Store.getCurrency();
+    const header = ['Date', 'Type', 'Title', 'Category', `Amount (${curr.code})`, 'Note'];
+    const rows = txs.map((t) => [t.date, t.type, `"${t.title.replace(/"/g, '""')}"`, t.category, Store.fromBaseUSD(t.amount), `"${(t.note || '').replace(/"/g, '""')}"`]);
     const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
     downloadFile('kiwi-money-manager-transactions.csv', csv, 'text/csv');
     showToast('Exported transactions to CSV');

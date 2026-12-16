@@ -277,9 +277,24 @@ const Store = (() => {
     return CURRENCIES[state.currency] || CURRENCIES.USD;
   }
 
+  function fromBaseUSD(amountInUSD) {
+    const curr = getCurrency();
+    const val = Number(amountInUSD || 0) * curr.rate;
+    const rounded = Math.round(val * 100) / 100;
+    return Object.is(rounded, -0) ? 0 : rounded;
+  }
+
+  function toBaseUSD(amountInActiveCurrency) {
+    const curr = getCurrency();
+    const num = parseFloat(amountInActiveCurrency);
+    if (!Number.isFinite(num)) return 0;
+    return num / (curr.rate || 1);
+  }
+
   function formatMoney(amountInUSD, compact = false) {
     const curr = getCurrency();
-    const converted = Number(amountInUSD || 0) * curr.rate;
+    const rawConverted = Number(amountInUSD || 0) * curr.rate;
+    const converted = Math.abs(rawConverted) < 0.005 ? 0 : Math.round(rawConverted * 100) / 100;
     const absVal = Math.abs(converted);
     const sign = converted < 0 ? '-' : '';
     if (compact && absVal >= 1000) {
@@ -507,6 +522,8 @@ const Store = (() => {
     CURRENCIES,
     getState,
     getCurrency,
+    fromBaseUSD,
+    toBaseUSD,
     formatMoney,
     getFilteredTransactions,
     computeSummary,
