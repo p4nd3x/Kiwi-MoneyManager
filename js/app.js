@@ -1332,12 +1332,6 @@ const App = (() => {
     reader.readAsText(file);
   }
 
-  function resetDemoData() {
-    Store.resetDemo();
-    renderAll();
-    showToast('Demo data restored');
-  }
-
   function downloadFile(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -1396,7 +1390,6 @@ const App = (() => {
     removeGoal,
     exportCSV,
     exportBackupJSON,
-    resetDemoData,
     openAuthModal,
     handleHeaderAuthClick,
     handleLogout,

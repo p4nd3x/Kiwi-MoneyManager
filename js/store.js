@@ -512,11 +512,6 @@ const Store = (() => {
     saveState();
   }
 
-  function resetDemo() {
-    state = createDefaultState();
-    saveState();
-  }
-
   return {
     CATEGORIES,
     CURRENCIES,
@@ -541,7 +536,6 @@ const Store = (() => {
     setMonthlyLimit,
     setCategoryLimit,
     replaceState,
-    resetDemo,
     getCurrentUser,
     getSyncStatus,
     onSyncChange,
